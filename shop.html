@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Season planner, Lullwick</title>
+<meta name="description" content="The shop's side of One Window: plan the seasons, choose what sits in the window and keep an eye on stock. A concept by Tidewright.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#341a28">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/shop.css">
+</head>
+<body class="shop">
+<header class="bar"><p class="brand" lang="en">Lullwick</p><nav><a href="./" id="back"></a><button type="button" id="lang"></button></nav></header>
+<main>
+  <section class="head"><h1 data-t="pTitle"></h1><p data-t="pIntro"></p><p id="sum" role="status"></p></section>
+  <section aria-labelledby="y"><h2 id="y" data-t="pYear"></h2><div id="ribbon"></div><p id="warn" role="alert"></p></section>
+  <div class="tools"><fieldset class="pick"><legend class="sr" data-t="pFilter"></legend><label><input type="radio" name="f" value="all" checked> <span data-t="pAll"></span></label><label><input type="radio" name="f" value="low"> <span data-t="pNeeds"></span></label></fieldset><p><span id="saved" role="status"></span> <button type="button" class="too" id="reset" data-t="pReset"></button></p></div>
+  <div id="bands"></div>
+</main>
+<footer class="end"><p><span data-t="notSale"></span> <span data-t="concept"></span></p></footer>
+<script type="module" src="js/shop.js"></script>
+</body>
+</html>
