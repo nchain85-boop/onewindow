@@ -90,6 +90,7 @@ input[type=radio], input[type=checkbox] { width: 22px; height: 22px; accent-colo
 
 @media (min-aspect-ratio: 1/1) { #leaf { top: 0; right: 0; bottom: 0; width: min(400px, 46vw); --from: translateX(100%); } #leaf .in { padding: 34px 32px; } :root { --gap: 26px; } }
 @media (max-aspect-ratio: 1/1) { #leaf { left: 0; right: 0; bottom: 0; max-height: 60dvh; padding-bottom: env(safe-area-inset-bottom); --from: translateY(100%); } #leaf.tall { max-height: 82dvh; } }
+@media (min-width: 561px) and (max-width: 900px) { #strip, .acts { gap: 14px; } #strip { font-size: 15px; } }
 @media (max-width: 560px) { :root { --strip: 80px; } #strip { flex-direction: column; align-items: stretch; justify-content: center; gap: 0; } .acts { justify-content: space-between; gap: 8px; } .note { font-size: 14px; justify-content: space-between; } .note a { min-height: 32px; } .acts button { font-size: 16px; } #top button { padding: 0 7px; } }
 @media (max-height: 460px) { :root { --strip: 46px; } .brand button { font-size: 21px; } #hint { bottom: 12%; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } }
