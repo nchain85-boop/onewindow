@@ -63,7 +63,9 @@ export class Stage {
   things(dt) {
     const S = this.s, at = this.at, R = this.room, t = this.t, E = (x, y, z) => new T.Matrix4().makeRotationFromEuler(new T.Euler(x, y, z)), shift = (x, y, z) => new T.Matrix4().makeTranslation(x, y, z), one = V(0, 0, 0);
     // windows swing outwards
-    const op = S.open; S.open += (S.openTo - S.open) * (1 - Math.exp(-dt * 2.6)); if (Math.abs(op - S.open) > 1e-4) this.shDirty = true; const gust = S.open * Math.sin(t * 0.8) * 0.02; this.turnAbout('leafL', V(...at.hingeL), E(0, (S.open * 1.15 + gust), 0)); this.turnAbout('leafR', V(...at.hingeR), E(0, -(S.open * 1.3 - gust), 0));
+    const op = S.open; S.open += (S.openTo - S.open) * (1 - Math.exp(-dt * 2.6)); if (Math.abs(op - S.open) > 1e-4) this.shDirty = true; const gust = S.open * Math.sin(t * 0.8) * 0.02; for (const n of ['leafL', 'driftL']) this.turnAbout(n, V(...at.hingeL), E(0, S.open * 1.15 + gust, 0)); for (const n of ['leafR', 'driftR']) this.turnAbout(n, V(...at.hingeR), E(0, -(S.open * 1.3 - gust), 0));
+    // opening knocks most of the snow off the frames and the sill; it settles again once the window is shut
+    this.shed = Math.max(smooth(0, 0.12, S.open), (this.shed ?? 0) - (S.open < 0.02 ? dt / 40 : 0));
     const calm = { clear: 0.05, mist: 0.02, rain: 0.05, snow: 0.02 }[S.w], w = calm + S.open * (S.w === 'rain' ? 1.05 : 0.9); G.wind.value += (w - G.wind.value) * (1 - Math.exp(-dt * 1.4)); if (G.wind.value > 0.15 && G.sunC.value.r > 0.05) this.shTick = (this.shTick ?? 0) + 1; if (this.shTick > 2) { this.shTick = 0; this.shDirty = true; }
     // bead and cord
     const bx = mix(-0.625, 0.625, clamp(S.y / 4)); this.beadX = (this.beadX ?? bx) + (bx - (this.beadX ?? bx)) * (1 - Math.exp(-dt * 18)); this.turnAbout('bead', one, shift(this.beadX, 0, 0)); R.each('bead', (o) => { o.matrix.copy(shift(this.beadX, 0, 0)).multiply(shift(0, 0.3, 0.66)).multiply(E(0, 0, -this.beadX * 40)).multiply(shift(0, -0.3, -0.66)); });
@@ -81,7 +83,7 @@ export class Stage {
     // the cat: breathing, dreaming, being stroked
     if (this.season === 'winter' && R.nodes.cat) { const H = V(...at.head), B = V(at.cat[0], 0.59, at.cat[2]), br = Math.sin(t * (1.5 + this.pet * 0.6)), b = G.bones.value, about = (p, m) => new T.Matrix4().makeTranslation(p.x, p.y, p.z).multiply(m).multiply(new T.Matrix4().makeTranslation(-p.x, -p.y, -p.z)), tw = (s) => Math.max(0, Math.sin(t * 0.37 + s) - 0.96) * 25 * Math.sin(t * 38), k = 1 + 0.028 * br; b[0].identity(); b[1].copy(about(B, new T.Matrix4().makeScale(1 + 0.012 * br, k, 1 + 0.012 * br))); const hd = about(H, E(0.02 * br - 0.1 * this.pet, 0.05 * this.pet * Math.sin(t * 1.8), 0.16 * this.pet)); b[2].copy(hd); const er = (x, s) => hd.clone().multiply(about(V(H.x + x, H.y + 0.025, H.z), E(-0.2 * this.pet + tw(s) * 0.12, 0, tw(s) * 0.2 + x * 6 * this.pet))); b[3].copy(er(-0.034, 0)); b[4].copy(er(0.034, 2.2)); b[5].copy(about(V(at.cat[0] + 0.16, 0.6, at.cat[2] + 0.1), E(0, Math.sin(t * 0.8) * 0.02 + Math.max(0, Math.sin(t * 0.29)) ** 8 * 0.14 * Math.sin(t * 3) + this.pet * 0.12 * Math.sin(t * 4), 0))); this.pet = Math.max(0, this.pet - dt / 4); }
     // snow and mist gather slowly
-    if (S.w === 'snow' && this.season === 'winter') this.fell = Math.min(1, (this.fell ?? 0) + dt / 240); G.drift.value = 0.25 + 0.75 * smooth(3, 3.4, S.y) + 0.3 * (this.fell ?? 0);
+    if (S.w === 'snow' && this.season === 'winter') this.fell = Math.min(1, (this.fell ?? 0) + dt / 240); G.drift.value = (0.25 + 0.75 * smooth(3, 3.4, S.y) + 0.3 * (this.fell ?? 0)) * (1 - 0.8 * this.shed);
     const M = this.glass.mat.uniforms, k = 1 - Math.exp(-dt * 1.2), shut = 1 - smooth(0.05, 0.5, S.open); M.fog.value += (Math.max(this.fogTo * shut, this.glass.breath > 0 ? 0.8 * smooth(0, 0.25, this.glass.breath) : 0) - M.fog.value) * k; M.edge.value += (this.edgeTo * shut - M.edge.value) * k; M.eye.value.copy(this.eye);
   }
   /** One picture. dt in seconds. */
